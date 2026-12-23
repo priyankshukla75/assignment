@@ -8,7 +8,13 @@ export async function getCustomerProfile() {
 
   if (!session) return null
 
-  const [rows] = await db.query<any[]>(
+  const [rows] = await db.query<{
+    name: string;
+    gender: string | null;
+    dob: Date | string | null;
+    email: string;
+    contact_no: string | null;
+  }[]>(
     "SELECT name, gender, dob, email, contact_no FROM users WHERE email = ?",
     [session.email]
   )

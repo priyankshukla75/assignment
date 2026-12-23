@@ -34,14 +34,16 @@ export default function Login() {
         body: JSON.stringify({
           email: formData.userEmail,
           password: formData.password,
-          role: "customer", //  Send role also
         }),
       });
 
-      const data = await res.json();
-      console.log(data)
+      const data: {
+        success: boolean;
+        message: string;
+        user?: { id: string; name: string; email: string; role: "user" | "admin" };
+      } = await res.json();
 
-      if (data.success) {
+      if (res.ok && data.success) {
         setLoginData(data);
         router.push("/dashboard");
         router.refresh();
@@ -58,25 +60,34 @@ export default function Login() {
       <div className="flex w-full max-w-md flex-col items-center rounded-2xl border border-slate-200 bg-white p-2 text-[#0B1C3D] shadow-xl">
 
         <form onSubmit={handleSubmit} className="flex w-full flex-col gap-3 p-5">
-          <p className="self-center text-2xl font-semibold">Login</p>
-          <label className="text-[#0B1C3D]">Email:</label>
+          <h1 className="self-center text-2xl font-semibold">Sign in</h1>
+          <label htmlFor="userEmail" className="text-[#0B1C3D]">Email</label>
           <input
             placeholder="Enter email"
             type="email"
             name="userEmail"
+            id="userEmail"
+            autoComplete="email"
+            required
             value={formData.userEmail}
             onChange={handleChange}
             className="w-full rounded-lg border border-slate-300 bg-white p-3 text-[#0B1C3D] outline-none transition focus:border-[#0B1C3D] focus:ring-2 focus:ring-[#0B1C3D]/20"
           />
-          <label className="text-[#0B1C3D]">Password:</label>
+          <label htmlFor="password" className="text-[#0B1C3D]">Password</label>
           <input
             placeholder="Password"
             type="password"
             name="password"
+            id="password"
+            autoComplete="current-password"
+            required
             value={formData.password}
             onChange={handleChange}
             className="w-full rounded-lg border border-slate-300 bg-white p-3 text-[#0B1C3D] outline-none transition focus:border-[#0B1C3D] focus:ring-2 focus:ring-[#0B1C3D]/20"
           />
+          <Link href="/forgot-password" className="self-end text-sm text-[#0B1C3D] underline">
+            Forgot password?
+          </Link>
           <button
             type="submit"
             className="mt-3 rounded-lg border border-[#0B1C3D] bg-[#0B1C3D] px-4 py-2 font-medium text-white transition hover:bg-white hover:text-[#0B1C3D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1C3D]"
@@ -84,7 +95,7 @@ export default function Login() {
             Login
           </button>
           <div className="flex flex-wrap justify-center gap-1 p-3 text-sm">
-            <p className="text-[#0B1C3D]">Don't have an account ?{" "}</p>
+            <p className="text-[#0B1C3D]">Don&apos;t have an account?</p>
             <Link href="/register" className="text-red-500 text-[16px]">
               Sign Up
             </Link>

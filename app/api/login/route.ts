@@ -1,104 +1,41 @@
-import { NextResponse } from "next/server"
-import { getCustomerByEmail } from "@/lib/data"
-import { encrypt } from "@/lib/session"
-import bcrypt from "bcrypt"
+import { NextResponse } from "next/server";
+import bcrypt from "bcrypt";
+import { getCustomerByEmail } from "@/lib/data";
+import { createSession } from "@/lib/session";
 
-export async function POST(req: Request) {
+export async function POST(request: Request) {
   try {
-    const body = await req.json()
-    const { email, password, role } = body
+    const body = await request.json();
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
 
-    // Validation
-    if (!email || !password || !role) {
-      return NextResponse.json(
-        { success: false, message: "Email, password required" },
-        { status: 400 }
-      )
+    if (!email || !password) {
+      return NextResponse.json({ success: false, message: "Email and password are required." }, { status: 400 });
     }
 
-    let user: any = null
-    let userId: string = ""
-
-    // Role Based Fetch
-    if (role === "customer") {
-      user = await getCustomerByEmail(email)
-
-      if (user) userId = user.user_id.toString()
+    const user = await getCustomerByEmail(email);
+    if (!user || !(await bcrypt.compare(password, user.password))) {
+      return NextResponse.json({ success: false, message: "Invalid email or password." }, { status: 401 });
+    }
+    if (user.disabled) {
+      return NextResponse.json({ success: false, message: "This account is disabled. Contact an administrator." }, { status: 403 });
     }
 
-    else if (role === "employee") {
-    //   user = await getEmployeeByEmail(email)
-
-      if (user) userId = user.e_id.toString() // change if your column name is different
-    }
-
-    else if (role === "admin") {
-    //   user = await getAdminByEmail(email)
-
-      if (user) userId = user.a_id.toString() // change if your column name is different
-    }
-
-    else {
-      return NextResponse.json(
-        { success: false, message: "Invalid role selected" },
-        { status: 400 }
-      )
-    }
-
-    // User Exists?
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "Invalid email or password" },
-        { status: 401 }
-      )
-    }
-
-    // Compare Password
-    const isMatch = await bcrypt.compare(password, user.password)
-
-    if (!isMatch) {
-      return NextResponse.json(
-        { success: false, message: "Invalid email or password" },
-        { status: 401 }
-      )
-    }
-
-    //  Create Session Token
-    const token = await encrypt({
-      userId,
+    const session = {
+      userId: String(user.user_id),
       name: user.name,
       email: user.email,
-      role,
-    })
+      role: user.role,
+    };
+    await createSession(session);
 
-    //  Response
-    const response = NextResponse.json({
+    return NextResponse.json({
       success: true,
-      message: "Login successful",
-      user: {
-        id: userId,
-        name: user.name,
-        email: user.email,
-        role: role, //  correct
-      },
-    })
-
-    //  Cookie Set
-    response.cookies.set("session", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-    })
-
-    return response
-
+      message: "Login successful.",
+      user: { id: session.userId, name: session.name, email: session.email, role: session.role },
+    });
   } catch (error) {
-    console.error("Login Error:", error)
-
-    return NextResponse.json(
-      { success: false, message: "Server error" },
-      { status: 500 }
-    )
+    console.error("Login failed:", error);
+    return NextResponse.json({ success: false, message: "Unable to log in right now." }, { status: 500 });
   }
 }

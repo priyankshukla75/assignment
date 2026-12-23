@@ -1,36 +1,17 @@
 import { NextResponse } from "next/server"
-import { cookies } from "next/headers"
-import { jwtVerify } from "jose"
-
 import { db } from "@/lib/db"
 import { getCustomerAddress } from "@/lib/data"
-
-const SECRET = process.env.JWT_SECRET || "super_secret_key"
-
-//  Extract customer id from token
-async function getCustomerIdFromToken() {
-  const cookieStore = await cookies()
-  const token = cookieStore.get("session")?.value
-
-  if (!token) return null
-
-  const secretKey = new TextEncoder().encode(SECRET)
-  const { payload }: any = await jwtVerify(token, secretKey)
-
-  const customerId = Number(payload.userId)
-  if (isNaN(customerId)) return null
-
-  return customerId
-}
+import { getSession } from "@/lib/session"
 
 //  GET Route: Fetch Addresses with Pagination
 export async function GET(req: Request) {
   try {
-    const customerId = await getCustomerIdFromToken()
+    const session = await getSession()
 
-    if (!customerId) {
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
+    const customerId = session.userId
 
     //  Get page from query params
     const { searchParams } = new URL(req.url)
@@ -53,11 +34,12 @@ export async function GET(req: Request) {
 //  DELETE Route (same as yours)
 export async function DELETE(req: Request) {
   try {
-    const customerId= await getCustomerIdFromToken()
+    const session = await getSession()
 
-    if (!customerId) {
+    if (!session) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
     }
+    const customerId = session.userId
 
     const { searchParams } = new URL(req.url)
     const id = searchParams.get("id")

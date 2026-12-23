@@ -3,15 +3,18 @@ import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
 
 export function proxy(request: NextRequest) {
-  const token = request.cookies.get("session")?.value
+  const hasSession = request.cookies.has("audit_access") || request.cookies.has("audit_refresh")
   const path = request.nextUrl.pathname
 
-  if (!token && (path.startsWith("/dashboard") || path.startsWith("/profile") || path.startsWith("/adminPanel"))) {
+  const isProtected = ["/dashboard", "/websites", "/billing", "/admin", "/profile", "/adminPanel"]
+    .some((prefix) => path === prefix || path.startsWith(`${prefix}/`))
+
+  if (!hasSession && isProtected) {
     return NextResponse.redirect(new URL("/login", request.url))
   }
 
   return NextResponse.next()
 }
 export const config = {
-  matcher: ["/dashboard/:path*", "/profile/:path*", "/adminPanel/:path*"],
+  matcher: ["/dashboard/:path*", "/websites/:path*", "/billing/:path*", "/admin/:path*", "/profile/:path*", "/adminPanel/:path*"],
 }

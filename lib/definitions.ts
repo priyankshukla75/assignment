@@ -6,16 +6,8 @@ export const SignupFormSchema = z.object({
     .min(2, { message: "Name must be at least 2 characters long." })
     .trim(),
 
-  gender: z
-    .string()
-    .min(1, { message: "Gender is required." }),
-
-  dob: z
-    .string()
-    .min(1, { message: "Date of birth is required." })
-    .refine((date) => !isNaN(Date.parse(date)), {
-      message: "Invalid date format.",
-    }),
+  gender: z.string().max(100).optional(),
+  dob: z.string().optional(),
 
   email: z
     .string()
@@ -24,7 +16,7 @@ export const SignupFormSchema = z.object({
 
   password: z
     .string()
-    .min(8, { message: "Password must be at least 8 characters long." })
+    .min(12, { message: "Password must be at least 12 characters long." })
     .regex(/[a-zA-Z]/, {
       message: "Password must contain at least one letter.",
     })
@@ -37,21 +29,15 @@ export const SignupFormSchema = z.object({
     .trim(),
 
 
-  contact_no: z
-    .string()
-    .min(10, { message: "Contact number must be at least 10 digits." })
-    .max(15, { message: "Contact number must not exceed 15 digits." }),
+  contact_no: z.string().max(20).optional(),
 });
 
 export type FormState =
   | {
     errors?: {
       name?: string[];
-      gender?: string[];
-      dob?: string[];
       email?: string[];
       password?: string[];
-      contact_no?: string[];
     };
     message?: string;
   }

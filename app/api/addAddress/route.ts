@@ -1,45 +1,22 @@
 import { NextResponse } from "next/server"
-import { cookies } from "next/headers"
-import { jwtVerify } from "jose"
-
 import { addCustomerAddress } from "@/lib/data"
-
-const SECRET = process.env.JWT_SECRET || "super_secret_key"
-
-//  Extract Customer ID from Token
-async function getCustomerIdFromToken() {
-    const cookieStore = await cookies()
-    const token = cookieStore.get("session")?.value
-
-    if (!token) return null
-
-    const secretKey = new TextEncoder().encode(SECRET)
-
-    const { payload }: any = await jwtVerify(token, secretKey)
-
-    // Make sure this matches your login payload key
-    const user_id = Number(payload.userId)
-    const full_name = String(payload.name)
-
-    if (isNaN(user_id) || !full_name) return null
-    console.log("TOKEN:", token);
-    return {user_id,full_name}
-}
+import { getSession } from "@/lib/session"
 
 //  POST Route: Add Customer Address
 export async function POST(req: Request) {
     try {
         // Get customer ID
-const user = await getCustomerIdFromToken()
+const session = await getSession()
 
-if (!user) {
+if (!session) {
     return NextResponse.json(
         { error: "Unauthorized" },
         { status: 401 }
     )
 }
 
-const { user_id, full_name } = user
+const user_id = session.userId
+const full_name = session.name
 
         //  Get form data
         const body = await req.json()

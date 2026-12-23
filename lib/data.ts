@@ -1,18 +1,20 @@
-import { db } from "./db";
+import { db, inTransaction } from "./db";
 import bcrypt from "bcrypt";
 
 export interface CustomerData {
   name: string;
-  gender: string;
-  dob: Date | string;
+  gender?: string;
+  dob?: Date | string;
   email: string;
   password: string;
-  contact_no: string;
+  contact_no?: string;
 }
 
 export interface CustomerRecord extends CustomerData {
-  user_id: number;
+  user_id: number | string;
   created_at: Date | string;
+  role: "user" | "admin";
+  disabled: boolean;
 }
 
 export interface CustomerAddress {
@@ -30,28 +32,41 @@ export interface CustomerAddress {
 
 export async function getCustomerByEmail(email: string): Promise<CustomerRecord | null> {
   const [rows] = await db.query<CustomerRecord[]>(
-    `SELECT user_id, name, gender, dob, email, password, contact_no, created_at
+    `SELECT user_id, name, gender, dob, email, password, contact_no, role, disabled, created_at
      FROM users
-     WHERE email = ?`,
-    [email]
+     WHERE LOWER(email) = LOWER(?)`,
+    [email.trim()]
   );
 
   return rows[0] ?? null;
 }
 
-export async function createCustomer(data: CustomerData): Promise<number> {
-  if (await getCustomerByEmail(data.email)) {
-    throw new Error("Email already exists");
-  }
-
+export async function createCustomer(data: CustomerData): Promise<string> {
   const hashedPassword = await bcrypt.hash(data.password, 10);
-  const [result] = await db.query<any[]>(
-    `INSERT INTO users (name, gender, dob, email, password, contact_no)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-    [data.name, data.gender, data.dob, data.email, hashedPassword, data.contact_no]
-  );
+  return inTransaction(async (client) => {
+    const result = await client.query<{ user_id: string }>(
+      `INSERT INTO users (name, gender, dob, email, password, contact_no)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING user_id`,
+      [
+        data.name.trim(),
+        data.gender ?? null,
+        data.dob || null,
+        data.email.trim().toLowerCase(),
+        hashedPassword,
+        data.contact_no ?? null,
+      ]
+    );
+    const userId = result.rows[0]?.user_id;
+    if (!userId) throw new Error("Account creation did not return a user ID");
 
-  return result.insertId;
+    await client.query(
+      `INSERT INTO subscriptions (user_id, plan, status)
+       VALUES ($1, 'free', 'active')`,
+      [userId]
+    );
+    return userId;
+  });
 }
 
 export async function addCustomerAddress(
@@ -80,7 +95,7 @@ export async function addCustomerAddress(
 }
 
 export async function getCustomerAddress(
-  userId: number,
+  userId: number | string,
   page: number,
   pageSize: number
 ): Promise<{ addresses: CustomerAddress[]; currentPage: number; totalPages: number; totalAddresses: number }> {

@@ -1,6 +1,5 @@
 "use server"
 
-import { deleteSession } from '@/lib/session'
 import { SignupFormSchema, FormState } from "@/lib/definitions"
 import { createSession } from "@/lib/session"
 import { redirect } from "next/navigation"
@@ -10,11 +9,11 @@ export async function Register(state: FormState, formData: FormData) {
 
   const validatedFields = SignupFormSchema.safeParse({
     name: formData.get("name"),
-    gender: formData.get("gender"),
-    dob: formData.get("dob"),
+    gender: formData.get("gender") ?? "",
+    dob: formData.get("dob") ?? "",
     email: formData.get("email"),
     password: formData.get("password"),
-    contact_no: formData.get("contact_no"),
+    contact_no: formData.get("contact_no") ?? "",
   })
 
   if (!validatedFields.success) {
@@ -41,21 +40,24 @@ export async function Register(state: FormState, formData: FormData) {
       userId: userId.toString(),
       name,
       email,
-      role: "customer",
+      role: "user",
     })
 
-  } catch (error: any) {
-
+  } catch (error) {
+    console.error("Registration failed:", error)
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "23505"
+    ) {
+      return { message: "An account with that email already exists." }
+    }
     return {
-      message: error.message || "Failed to create account",
+      message: "Unable to create the account right now.",
     }
 
   }
 
   redirect("/dashboard")
-}
-/* Logout */
-export async function logout() {
-    await deleteSession()
-    redirect("/login")
 }
