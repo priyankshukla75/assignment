@@ -1,0 +1,67 @@
+<svg width="100%" height="100%" viewBox="0 0 1000 700" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background -->
+  <rect width="1000" height="700" fill="#FFFFFF"></rect>
+
+  <!-- Circuit Lines -->
+  <g stroke="#0B1C3D" stroke-width="1.8" fill="none">
+    <!-- Horizontal + Vertical Paths -->
+    <path d="M50 80 H250 V140 H400 V90 H600"></path>
+    <path d="M100 200 H300 V260 H500 V210 H800"></path>
+    <path d="M50 350 H200 V420 H350 V370 H700"></path>
+    <path d="M200 600 H400 V520 H600 V580 H900"></path>
+    <path d="M700 50 V200 H850 V300"></path>
+    <path d="M500 300 V450 H650 V550"></path>
+    <path d="M300 100 V200 H150 V300"></path>
+    <path d="M850 400 V550 H750 V650"></path>
+
+    <!-- Extra connections -->
+    <path d="M400 90 V200"></path>
+    <path d="M500 210 V300"></path>
+    <path d="M350 370 V500"></path>
+    <path d="M600 580 V650"></path>
+  </g>
+
+  <!-- Nodes -->
+  <g fill="#0B1C3D">
+    <circle cx="250" cy="80" r="3"></circle>
+    <circle cx="400" cy="140" r="3"></circle>
+    <circle cx="600" cy="90" r="3"></circle>
+    <circle cx="300" cy="200" r="3"></circle>
+    <circle cx="500" cy="260" r="3"></circle>
+    <circle cx="800" cy="210" r="3"></circle>
+    <circle cx="200" cy="350" r="3"></circle>
+    <circle cx="350" cy="420" r="3"></circle>
+    <circle cx="700" cy="370" r="3"></circle>
+    <circle cx="400" cy="520" r="3"></circle>
+    <circle cx="600" cy="580" r="3"></circle>
+    <circle cx="900" cy="580" r="3"></circle>
+  </g>
+
+  <!-- Microchips -->
+  <g stroke="#0B1C3D" stroke-width="1.5" fill="none">
+    <rect x="420" y="240" width="80" height="80"></rect>
+    <rect x="150" y="450" width="70" height="70"></rect>
+    <rect x="700" y="150" width="90" height="90"></rect>
+  </g>
+
+  <!-- Chip Pins -->
+  <g stroke="#0B1C3D" stroke-width="1.5">
+    <!-- Center chip -->
+    <line x1="420" y1="260" x2="400" y2="260"></line>
+    <line x1="420" y1="280" x2="400" y2="280"></line>
+    <line x1="500" y1="260" x2="520" y2="260"></line>
+    <line x1="500" y1="280" x2="520" y2="280"></line>
+
+    <!-- Bottom-left chip -->
+    <line x1="150" y1="470" x2="130" y2="470"></line>
+    <line x1="150" y1="490" x2="130" y2="490"></line>
+    <line x1="220" y1="470" x2="240" y2="470"></line>
+    <line x1="220" y1="490" x2="240" y2="490"></line>
+
+    <!-- Top-right chip -->
+    <line x1="700" y1="180" x2="680" y2="180"></line>
+    <line x1="700" y1="210" x2="680" y2="210"></line>
+    <line x1="790" y1="180" x2="810" y2="180"></line>
+    <line x1="790" y1="210" x2="810" y2="210"></line>
+  </g>
+</svg>
